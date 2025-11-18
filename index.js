@@ -7,10 +7,13 @@ const mongoose = require('mongoose')
 const users = require('./routes/users');
 const quizzes = require('./routes/quizzes');
 const tests = require('./routes/tests');
+const auth = require('./routes/auth')
 
+app.use(express.json());
 app.use('/api/users', users);
-app.use('/api/quizzes', quizzes);
+app.use('/api/quizzes', quizzes);   
 app.use('/api/tests', tests);
+app.use('/api/auth', auth);
 
 //connect to mongoDB
 mongoose.connect('mongodb://localhost/quiz-api', {

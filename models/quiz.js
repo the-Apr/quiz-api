@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const joi = require('joi')
+const Joi = require('joi')
 
 const quizSchema = new mongoose.Schema({
   title: {
@@ -12,7 +12,12 @@ const quizSchema = new mongoose.Schema({
   questions: [
     {
       questionText: String,
-      options: [String],
+      options: {
+        A: String,
+        B: String,
+        C: String,
+        D: String,
+      },
       correctAnswer: String
     }
   ],
@@ -27,16 +32,23 @@ const quizSchema = new mongoose.Schema({
 const Quiz = mongoose.model('Quiz', quizSchema);
 
 function validateQuiz(quiz) {
-  const schema = {
+  const schema = Joi.object({
     title: Joi.string().min(5).max(255).required(),
-    questions: Joi.array().items(Joi.object({
-      questionText: Joi.string().required(),
-      options: Joi.array().items(Joi.string()).required(),
-      correctAnswer: Joi.string().required()
-    })).required()
-  };
+    questions: Joi.array().items(
+      Joi.object({
+        questionText: Joi.string().required(),
+        options: Joi.object({
+          A: Joi.string().required(),
+          B: Joi.string().required(),
+          C: Joi.string().required(),
+          D: Joi.string().required(),
+        }),
+        correctAnswer: Joi.string().required()
+      })
+    ).required()
+  });
 
-  return Joi.validate(quiz, schema);
+  return schema.validate(quiz);
 }
 
 exports.Quiz = Quiz;

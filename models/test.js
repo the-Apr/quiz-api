@@ -1,4 +1,5 @@
 const mongoose = require('mongoose')
+const Joi = require('joi')
 
 const testSchema = new mongoose.Schema({
   
@@ -34,14 +35,20 @@ const testSchema = new mongoose.Schema({
 const Test = mongoose.model('Test', testSchema);
 
 function validateTest(test) {
-  const schema = {
-    quizId: Joi.ObjectId().required(),
-    userId: Joi.ObjectId().required(),
-    score: Joi.number(),
-    submitted: Joi.boolean(),
-  };
+  const schema = Joi.object({
+    quizId: Joi.string().required(),
+    answers: Joi.array().items(
+      Joi.object({
+        questionId: Joi.string().required(),
+        selectedAnswer: Joi.string().required()
+      })
+    ).min(1).required()
+    //userId: Joi.string().required(),
+    //score: Joi.number(),
+    //submitted: Joi.boolean(),
+  });
 
-  return Joi.validate(test, schema);
+  return schema.validate(test);
 }
 
 exports.Test = Test;
